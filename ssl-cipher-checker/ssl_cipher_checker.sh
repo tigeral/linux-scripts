@@ -38,16 +38,18 @@ function usage {
 }
 
 # Validate <server>:<port> attribute string
+urlchars=']A-Za-z0-9#\.,;\_\~:\/\?@\!\$\&\*\+\-\=\(\)\['"'"
 if [ -z "$1" ] ; then
   echo "The <server>:<port> is required argument."
   usage
   exit 1
-elif [[ $1 =~ /\w+:\d/ ]] ; then
+elif [[ $1 =~ ^[${urlchars}]+:[[:digit:]]+$ ]] ; then
+  server=$1
+  echo "Server: "$server
+else
   echo "Incorrect server name and port format ("$1")"
   usage
   exit 1
-else
-  server=$1
 fi
 
 # look for cipher names
@@ -64,7 +66,7 @@ elif [ -z "$2" ] && [ $useSuiteNames ] ; then
 
 elif [ $useSuiteNames ] ; then
   # use the cipher suite name values which is specified in args and convert it to cipher names.
-  declare -A ciphers
+  ciphers=()
   for suiteName in ${*:2} ; do
 #    echo "suiteName $suiteName"
     ciphers+=`awk '$1=="'$suiteName'" {print $1":"$2" "}' ciphers_list.txt`
