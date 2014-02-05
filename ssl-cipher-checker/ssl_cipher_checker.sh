@@ -56,7 +56,7 @@ if [ -z "$2" ] && [ ! $useSuiteNames ] ; then
   echo Obtaining cipher list from $(openssl version).
   ciphers=$(openssl ciphers 'ALL:eNULL' | sed -e 's/:/ /g')
 
-elif [ -z "$2" ] && [ $useSuiteNames ] ; then  
+elif [ -z "$2" ] && [ $useSuiteNames ] ; then
   # the -s flag was specified but no cipher names were specified. Error.
   echo "The non empty list of cipher names required if the -s option set."
   usage
@@ -64,23 +64,24 @@ elif [ -z "$2" ] && [ $useSuiteNames ] ; then
 
 elif [ $useSuiteNames ] ; then
   # use the cipher suite name values which is specified in args and convert it to cipher names.
-  ciphers=()
+  declare -A ciphers
   for suiteName in ${*:2} ; do
-    echo "suiteName $suiteName"
-    ciphers+=`awk ' /^'$suiteName' / {print $2} ' ciphers_list.txt`
+#    echo "suiteName $suiteName"
+    ciphers+=`awk '$1=="'$suiteName'" {print $1":"$2" "}' ciphers_list.txt`
   done
-  echo Use the next cipher list: "$ciphers"
+#  echo Use the next cipher list: "$ciphers"
 
 else
   # use cipher from args directly, without the "suite name -> cipher name" conversion.
   ciphers="${*:2}"
-  echo Use the next cipher list: "$ciphers"
+#  echo Use the next cipher list: "$ciphers"
 fi
 
 # test server ssl cipher support with openssl tool
 for cipher in ${ciphers} ; do
   if [ ${useSuiteNames} ] ; then
-    suiteName=`awk ' /\s'$cipher'$/ {print $1} ' ciphers_list.txt`
+    suiteName=${cipher%%:*}
+    cipher=${cipher#*:}
     echo -n Testing $suiteName \($cipher\)...
   else
     echo -n Testing $cipher...
