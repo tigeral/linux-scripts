@@ -89,16 +89,16 @@ for cipher in ${ciphers} ; do
     echo -n Testing $cipher...
   fi
   result=$(echo -n | openssl s_client -cipher $cipher -connect $server 2>&1)
-  if [[ "$result" =~ "Cipher is " ]] ; then
+  if [[ "$result" =~ "BEGIN CERTIFICATE" ]] ; then
     echo YES
-else
-  if [[ "$result" =~ ":error:" ]] ; then
-    error=$(echo -n $result | cut -d':' -f6)
-    echo NO \($error\)
   else
-    echo UNKNOWN RESPONSE
-    echo $result
+    if [[ "$result" =~ ":error:" ]] ; then
+      error=$(echo -n $result | cut -d':' -f6)
+      echo NO \($error\)
+    else
+      echo UNKNOWN RESPONSE
+      echo $result
+    fi
   fi
-fi
 sleep 1
 done
