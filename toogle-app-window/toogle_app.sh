@@ -46,7 +46,7 @@ done
 
 function usage {
   echo 
-  echo "Usage: $(basename $0) [options] <command> <window name>"
+  echo "Usage: $(basename $0) [options] <command> [<window name>]"
   echo "Options:"
   echo " -k | --kill   Kill window instead of minimizing."
   echo " -c | --close  Close window with Alt+F4 instead of minimizing."
@@ -73,9 +73,8 @@ fi
 
 # Validate <window name> param
 if [ -z "$2" ] ; then
-  echo "The <window name> parameter is missing."
-  usage
-  exit 1
+  echo "The <window name> parameter is missing. <command> parameter would be used instead"
+  windowName=$commandLine
 else
   windowName=$2
 fi
