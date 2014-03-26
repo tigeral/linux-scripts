@@ -53,7 +53,7 @@ function usage {
   echo 
   echo "Usage: $(basename $0) [options] <command> [<window name>]"
   echo "Options:"
-  echo " -k | --kill   Kill window instead of minimizing."
+  echo " -k | --kill   Kill window instead of minimizing. Also kill all hidden windows."
   echo " -c | --close  Close window with Alt+F4 instead of minimizing."
   echo "      --class  Use window class instead of window name to detect the app window."
   echo " -h | --help   Show this message."
@@ -131,6 +131,16 @@ else
     if [ $killInsteadOfMinimizing ] ; then
       echo "Kill window \"$windowName\"."
       xdotool getactivewindow windowkill > /dev/null
+      # kill all hidden windows (look for windows without --desktop option)
+      if [ useWindowClassInsteadOfName ] ; then
+        foundWindowIds=$(xdotool search $currentDisplayId --class "$windowName")
+      else
+        foundWindowIds=$(xdotool search $currentDisplayId --name "$windowName")
+      fi 
+      for windowId in $foundWindowIds ; do
+        echo "Kill window \"$windowId\"."
+        xdotool windowkill $windowId > /dev/null
+      done
     elif [ $closeInsteadOfMinimizing ] ; then
       echo "Close window \"$windowName\" with Alt+F4."
       xdotool getactivewindow key alt+F4 > /dev/null
