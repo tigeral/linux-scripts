@@ -28,6 +28,11 @@ while : ; do
         shift
         ;;
 
+      -class)
+        useWindowClassInsteadOfName=true
+        shift
+        ;;
+
       --)  # End of all options
         shift
         break
@@ -50,7 +55,10 @@ function usage {
   echo "Options:"
   echo " -k | --kill   Kill window instead of minimizing."
   echo " -c | --close  Close window with Alt+F4 instead of minimizing."
+  echo "      --class  Use window class instead of window name to detect the app window."
   echo " -h | --help   Show this message."
+  echo ""
+  echo "If <window name> isn't specified then <command> value used instead with the --class option."
 }
 
 # Validate <command> param
@@ -75,6 +83,7 @@ fi
 if [ -z "$2" ] ; then
   echo "The <window name> parameter is missing. <command> parameter would be used instead"
   windowName=$commandLine
+  useWindowClassInsteadOfName=true
 else
   windowName=$2
 fi
@@ -97,8 +106,13 @@ fi
 
 # Look if window is active
 currentDisplayId=$(xdotool get_desktop)
-echo "xdotool search --desktop $currentDisplayId --name \"$windowName\""
-foundWindowIds=$(xdotool search --desktop $currentDisplayId --name "$windowName")
+if [ useWindowClassInsteadOfName ] ; then
+  echo "xdotool search --desktop $currentDisplayId --class \"$windowName\""
+  foundWindowIds=$(xdotool search --desktop $currentDisplayId --class "$windowName")
+else
+  echo "xdotool search --desktop $currentDisplayId --name \"$windowName\""
+  foundWindowIds=$(xdotool search --desktop $currentDisplayId --name "$windowName")
+fi 
 if [ $? -ne 0 ] ; then
   echo "Window with name \"$windowName\" isn't found."
   echo "Execute command \"$commandLine\"."
@@ -116,10 +130,10 @@ else
   if [ $isActiveWindow ] ; then
     if [ $killInsteadOfMinimizing ] ; then
       echo "Kill window \"$windowName\"."
-      #xdotool getactivewindow windowkill > /dev/null
+      xdotool getactivewindow windowkill > /dev/null
     elif [ $closeInsteadOfMinimizing ] ; then
       echo "Close window \"$windowName\" with Alt+F4."
-      #xdotool getactivewindow key alt+F4 > /dev/null
+      xdotool getactivewindow key alt+F4 > /dev/null
     else
       echo "Minimize window \"$windowName\"."
       xdotool getactivewindow windowminimize > /dev/null
