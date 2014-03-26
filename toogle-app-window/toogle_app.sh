@@ -1,6 +1,13 @@
 #!/usr/bin/env bash
 #
-# This script uses 
+# This script used to show/hide some application. Here could be following several cases:
+# 1. Application isn't launched -> then the <command> will be executed to start this app.
+# 2. Application is launched but minimized to tray (like Mozilla Thunderbird) -> then 
+#    the <command> will be executed in order to bring this app to front.
+# 3. Application is launched but the app's window is not a currently active window -> 
+#    then the focus would be moved to this window.
+# 4. Applocation is launched and it's window in focus -> then this window would be 
+#    minimized or closed (according to choosen option).
 
 # check if the -h or -c flags passed to args or detect any unknown flag
 while : ; do
@@ -75,25 +82,42 @@ if [ $? -ne 0 ] ; then
 fi
 
 # Look if window is active
-echo "xdotool search \"$windowName\""
-xdotool search --name "$windowName" > /dev/null
+currentDisplayId=$(xdotool get_desktop)
+echo "xdotool search --desktop $currentDisplayId --name \"$windowName\""
+foundWindowIds=$(xdotool search --desktop $currentDisplayId --name "$windowName")
 if [ $? -ne 0 ] ; then
   echo "Window with name \"$windowName\" isn't found."
   echo "Execute command \"$commandLine\"."
   $commandLine &
 else
-  #check if window is minimised to tray (like Mozilla Thunderbird).
-  echo "Check if window is minimised to tray."
-  xdotool search --name "$windowName" windowfocus > /dev/null
-  if [ $? -ne 0 ] ; then
-    echo "Window with name \"$windowName\" is minimised to tray."
-    echo "Execute command \"$commandLine\"."
-    $commandLine &
-  elif [ $killInsteadOfMinimizing ] ; then
-    echo "Kill window \"$windowName\"."
-    xdotool search "$windowName" windowkill > /dev/null
-  else
-    echo "Minimize window \"$windowName\"."
-    xdotool search --name "$windowName" windowminimize > /dev/null
+  # check if window is active
+  activeWindowId=$(xdotool getactivewindow)
+  for windowId in $foundWindowIds ; do
+    if [ $activeWindowId = $windowId ] ; then
+   	  echo "Window \"$windowName\" is active."
+      isActiveWindow=true
+      break
+    fi
+  done
+  if [ $isActiveWindow ] ; then
+    if [ $killInsteadOfMinimizing ] ; then
+      echo "Kill window \"$windowName\"."
+      xdotool getactivewindow windowkill > /dev/null
+    else
+      echo "Minimize window \"$windowName\"."
+      xdotool getactivewindow windowminimize > /dev/null
+    fi
+  else 
+    echo "Application window is not in focus. Bring it to front."
+    for windowId in $foundWindowIds ; do
+      echo "Activating window $windowId."
+      xdotool windowactivate $windowId & > /dev/null
+      if [ $? -ne 0 ] ; then
+        echo "Window $windowId couldn't be activated. Trying next windowId."
+      else 
+      	echo "Window was activated sucessfully."
+      	break
+      fi
+    done
   fi
 fi
