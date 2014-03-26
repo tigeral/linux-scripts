@@ -9,6 +9,7 @@
 # 4. Applocation is launched and it's window in focus -> then this window would be 
 #    minimized or closed (according to choosen option).
 
+
 # check if the -h or -c flags passed to args or detect any unknown flag
 while : ; do
     case $1 in
@@ -19,6 +20,11 @@ while : ; do
       
       -k | --kill)
         killInsteadOfMinimizing=true
+        shift
+        ;;
+
+      -c | --close)
+        closeInsteadOfMinimizing=true
         shift
         ;;
 
@@ -43,6 +49,7 @@ function usage {
   echo "Usage: $(basename $0) [options] <command> <window name>"
   echo "Options:"
   echo " -k | --kill   Kill window instead of minimizing."
+  echo " -c | --close  Close window with Alt+F4 instead of minimizing."
   echo " -h | --help   Show this message."
 }
 
@@ -53,10 +60,10 @@ if [ -z "$1" ] ; then
   echo "The <command> parameter is missing."
   usage
   exit 1
-elif [ $isInPathResult -ne 0 -a ! -e "$1" ] ; then
+elif [ $isInPathResult -ne 0 ] && [ ! -e "$1" ] ; then
   echo "The $1 application isn't found."
   exit 1
-elif [ $isInPathResult -ne 0 -a -e "$1" -a ! -x "$1" ] ; then
+elif [ $isInPathResult -ne 0 ] && [ -e "$1" ] && [ ! -x "$1" ] ; then
   echo "$1 isn't executable."
   usage
   exit 1
@@ -73,12 +80,20 @@ else
   windowName=$2
 fi
 
+# Check that only one option -k or -c is active in the same time.
+if [ $killInsteadOfMinimizing ] && [ $closeInsteadOfMinimizing ] ; then
+  echo "only one option -k or -c could be active in the same time."
+  usage
+  exit 1
+fi
+
 # Check if xdotool is available
 type "xdotool" > /dev/null
 if [ $? -ne 0 ] ; then
   echo "xdotool isn't available. Check if you have rights to use this tool or try to install it."
   echo "If you are using the apt-get package manager then use following command to install xdotool:"
   echo "    sudo apt-get install xdotool"
+  exit 1
 fi
 
 # Look if window is active
@@ -102,7 +117,10 @@ else
   if [ $isActiveWindow ] ; then
     if [ $killInsteadOfMinimizing ] ; then
       echo "Kill window \"$windowName\"."
-      xdotool getactivewindow windowkill > /dev/null
+      #xdotool getactivewindow windowkill > /dev/null
+    elif [ $closeInsteadOfMinimizing ] ; then
+      echo "Close window \"$windowName\" with Alt+F4."
+      #xdotool getactivewindow key alt+F4 > /dev/null
     else
       echo "Minimize window \"$windowName\"."
       xdotool getactivewindow windowminimize > /dev/null
@@ -111,7 +129,7 @@ else
     echo "Application window is not in focus. Bring it to front."
     for windowId in $foundWindowIds ; do
       echo "Activating window $windowId."
-      xdotool windowactivate $windowId & > /dev/null
+      xdotool windowactivate $windowId > /dev/null
       if [ $? -ne 0 ] ; then
         echo "Window $windowId couldn't be activated. Trying next windowId."
       else 
