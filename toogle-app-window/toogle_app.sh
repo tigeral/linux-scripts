@@ -77,15 +77,23 @@ fi
 # Look if window is active
 echo "xdotool search \"$windowName\""
 xdotool search --name "$windowName" > /dev/null
-result=$?
-if [ $result -ne 0 ] ; then
+if [ $? -ne 0 ] ; then
   echo "Window with name \"$windowName\" isn't found."
   echo "Execute command \"$commandLine\"."
   $commandLine &
-elif [ $killInsteadOfMinimizing ] ; then
-  echo "Kill window \"$windowName\"."
-  xdotool search "$windowName" windowkill > /dev/null
 else
-  echo "Minimize window \"$windowName\"."
-  xdotool search "$windowName" windowminimize > dev.null
+  #check if window is minimised to tray (like Mozilla Thunderbird).
+  echo "Check if window is minimised to tray."
+  xdotool search --name "$windowName" windowfocus > /dev/null
+  if [ $? -ne 0 ] ; then
+    echo "Window with name \"$windowName\" is minimised to tray."
+    echo "Execute command \"$commandLine\"."
+    $commandLine &
+  elif [ $killInsteadOfMinimizing ] ; then
+    echo "Kill window \"$windowName\"."
+    xdotool search "$windowName" windowkill > /dev/null
+  else
+    echo "Minimize window \"$windowName\"."
+    xdotool search --name "$windowName" windowminimize > /dev/null
+  fi
 fi
