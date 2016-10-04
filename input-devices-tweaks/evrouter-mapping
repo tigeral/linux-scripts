@@ -1,0 +1,7 @@
+# map zoom stick to perform mouse scroll action
+"Microsoft Natural® Ergonomic Keyboard 4000" "/dev/input/by-id/usb-Microsoft_Natural®_Ergonomic_Keyboard_4000-if01-event-kbd" none key/418 "XButton/4"
+"Microsoft Natural® Ergonomic Keyboard 4000" "/dev/input/by-id/usb-Microsoft_Natural®_Ergonomic_Keyboard_4000-if01-event-kbd" none key/419 "XButton/5"
+
+# map Thinkpad keyboard PrtSc button to perform a context Menu action
+"AT Translated Set 2 keyboard" "/dev/input/by-path/platform-i8042-serio-0-event-kbd" none key/99  "XKey/Menu"
+"AT Translated Set 2 keyboard" "/dev/input/by-path/platform-i8042-serio-0-event-kbd" none key/157 "XKey/Print"
