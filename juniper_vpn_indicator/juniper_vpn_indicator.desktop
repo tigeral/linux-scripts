@@ -1,0 +1,9 @@
+[Desktop Entry]
+Name=Juniper VPN indicator
+Exec=/home/tigeral/Dropbox/work/linux-scripts/juniper_vpn_indicator/juniper_vpn_indicator.py
+Terminal=false
+Type=Application
+Categories=Network;
+StartupNotify=true
+Icon=/home/tigeral/Dropbox/work/linux-scripts/juniper_vpn_indicator/networkconnect.gif
+Path=/home/tigeral/Dropbox/work/linux-scripts/juniper_vpn_indicator/
